@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel administrativo</title>
+<style>
+  body{font-family:system-ui,-apple-system,sans-serif;background:#0b0c10;color:#eee;margin:0;padding:16px}
+  main{max-width:560px;margin:0 auto}
+  h1{font-size:20px;margin:8px 0 4px}
+  label{display:block;margin-top:14px;font-weight:600}
+  input,textarea{width:100%;box-sizing:border-box;background:#15171d;color:#eee;border:1px solid #333;border-radius:6px;padding:10px;font-size:16px;font-family:inherit}
+  textarea{min-height:110px}
+  button{margin-top:16px;width:100%;padding:12px;border:0;border-radius:6px;background:#2e7d4f;color:#fff;font-size:16px;font-weight:600}
+  button.sec{background:#3a3d46}
+  .msg{margin-top:12px;padding:10px;border-radius:6px;white-space:pre-line}
+  .erro{background:#3a1717}
+  .ok{background:#17351f}
+  .oculto{display:none}
+  small{color:#9aa0aa;display:block;margin-top:4px;font-weight:400}
+</style>
+</head>
+<body>
+<main>
+  <section id="login" class="oculto">
+    <h1>Painel administrativo</h1>
+    <label>Senha<input id="senha" type="password" autocomplete="current-password"></label>
+    <button id="btnLogin">Entrar</button>
+    <div id="msgLogin" class="msg oculto"></div>
+  </section>
+
+  <section id="editor" class="oculto">
+    <h1>Configuração da comunidade</h1>
+    <label>Nome curto<input id="nome"></label>
+    <label>Nome completo<input id="nomeCompleto"></label>
+    <label>ID do grupo no Roblox<input id="grupoRobloxId" inputmode="numeric"></label>
+    <label>Patentes (uma por linha, da menor para a maior)<textarea id="patentes"></textarea></label>
+    <label>Tempo de CDP (uma por linha: Patente = dias)<textarea id="tempoCdp"></textarea>
+      <small>Patentes sem linha aqui não têm CDP, como os cargos de administração.</small></label>
+    <label>Admins (ID do Discord ou nick do Roblox, um por linha)<textarea id="admins"></textarea></label>
+    <label>Canal de logs (ID do canal no Discord)<input id="canalLogs" inputmode="numeric"></label>
+    <label>Patente mínima para promover outros<input id="minRank"></label>
+    <button id="btnSalvar">Salvar alterações</button>
+    <button id="btnSair" class="sec">Sair</button>
+    <div id="msg" class="msg oculto"></div>
+  </section>
+</main>
+<script src="painel.js"></script>
+</body>
+</html>
