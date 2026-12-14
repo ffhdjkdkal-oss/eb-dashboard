@@ -1,0 +1,54 @@
+name: extrair
+
+on:
+  push:
+    paths:
+      - '**.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: extract-zips
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+
+      - name: Extrair todos os ZIPs
+        run: |
+          set -euo pipefail
+          mapfile -d '' ZIPS < <(find . -type f -iname '*.zip' -not -path './.git/*' -not -path './node_modules/*' -print0 | sort -z)
+          if [ "${#ZIPS[@]}" -eq 0 ]; then echo "Nenhum ZIP encontrado."; exit 0; fi
+
+          for z in "${ZIPS[@]}"; do
+            echo "==> Extraindo $z"
+            tmp="$(mktemp -d)"
+            unzip -q -o "$z" -d "$tmp"
+            rm -rf "$tmp/__MACOSX"
+
+            # Se o ZIP tem uma única pasta na raiz (ex.: ebdreams/), usa o conteúdo dela.
+            src="$tmp"
+            if [ "$(find "$tmp" -mindepth 1 -maxdepth 1 | wc -l)" -eq 1 ] && [ -d "$(find "$tmp" -mindepth 1 -maxdepth 1)" ]; then
+              src="$(find "$tmp" -mindepth 1 -maxdepth 1)"
+            fi
+
+            # Copia para a raiz do repositório, sem tocar em .git e .github.
+            (cd "$src" && tar cf - --exclude='./.git' --exclude='./.github' .) | tar xf -
+            rm -f "$z"
+            rm -rf "$tmp"
+          done
+
+      - name: Salvar no repositório
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --staged --quiet; then echo "Nada para commitar."; exit 0; fi
+          git commit -m "Extrai o projeto do ZIP"
+          git push
